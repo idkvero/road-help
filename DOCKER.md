@@ -9,15 +9,15 @@ realtime-сервер (Socket.IO + Mongoose) и frontend (React, собранн�
 |---|---|
 | `Dockerfile` | образ backend, многоэтапной сборки не требует |
 | `client/Dockerfile` | многоэтапная сборка React: builder на Node, затем Nginx |
-| `client/nginx.conf` | раздача статики, прокси на backend и Socket.IO |
+| `client/nginx.conf` | раздача собранной статики |
 | `server-socket/Dockerfile` | образ realtime-сервера |
-| `docker-compose.yml` | пять сервисов, тома, сети, healthcheck |
+| `docker-compose.yml` | пять сервисов, тома, healthcheck |
 | `.env` | переменные окружения для compose |
 
 ## Запуск
 
 ```bash
-cp .env.docker.example .env
+cp .env.example .env
 docker compose up --build -d
 ```
 
@@ -28,7 +28,7 @@ docker compose up --build -d
 ```bash
 docker compose ps
 docker compose logs -f backend
-curl http://localhost:8080/api/health
+curl http://localhost:3000/health
 ```
 
 Остановка:
@@ -56,27 +56,35 @@ docker compose down -v
 | Адрес | Что открывается |
 |---|---|
 | http://localhost:8080 | интерфейс приложения |
-| http://localhost:8080/api/health | проверка backend |
-| http://localhost:8080/api/requests | REST API (нужен токен) |
-| http://localhost:8080/socket.io/ | Socket.IO |
-
-Порты backend (3000), realtime (3002), PostgreSQL (5432) и MongoDB (27017) наружу не публикуются:
-доступ к ним идёт только по внутренней сети Docker.
+| http://localhost:3000/health | проверка backend |
+| http://localhost:3000/requests | REST API (нужен токен) |
+| http://localhost:3002 | Socket.IO |
 
 ## Дополнительные требования
 
-1. **Переменные окружения** — строка подключения, секрет JWT и параметры базы задаются в `.env`,
-   подставляются в сервисы через `environment`.
-2. **Healthcheck backend** — эндпоинт `/health` в `server.js`, проверяется командой `node -e fetch(...)`
-   каждые 10 секунд; frontend стартует только после `service_healthy`.
-3. **Healthcheck базы и MongoDB** — `pg_isready` и `db.adminCommand('ping')`, от них зависит запуск
-   backend и realtime.
-4. **Тома для логов** — `backend-logs` и `realtime-logs` подключены к `/logs` в контейнерах.
-5. **Тома для данных** — `pgdata` и `mongodata` сохраняют базу между перезапусками.
-6. **Изоляция сетей** — базы находятся только во внутренней сети `internal`, к внешней `external`
-   подключены frontend, backend и realtime.
-7. **Reverse-proxy** — Nginx раздаёт собранный React и проксирует `/api` на backend,
-   `/socket.io` на realtime.
+1. **Переменные окружения** — значения вынесены в `.env`: строка подключения к базе
+   `DATABASE_URL`, URI MongoDB, секрет `JWT_SECRET`, пароли, порты и адрес клиента.
+   В `docker-compose.yml` они подставляются через `${ИМЯ}`, поэтому секреты не попадают в файл
+   конфигурации:
+
+   ```
+   DATABASE_URL=postgresql://roadhelp:roadhelp_pass@db:5432/road_help
+   JWT_SECRET=225c6350...
+   ```
+
+   Проверка подстановки: `docker compose config`.
+
+2. **Healthcheck backend** — в `server.js` добавлен эндпоинт `/health`, возвращающий
+   `{ "status": "ok" }`. Docker проверяет его каждые 10 секунд, frontend стартует только после
+   `condition: service_healthy`:
+
+   ```yaml
+   healthcheck:
+     test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+     interval: 10s
+   ```
+
+   Проверка: `docker ps` показывает `Up (healthy)`, ответ эндпоинта — `curl http://localhost:3000/health`.
 
 ## Миграции и тестовые данные
 
