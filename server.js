@@ -14,6 +14,10 @@ const authRouter = require("./routes/auth");
 app.use("/requests", requestsRouter);
 app.use("/auth", authRouter);
 
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
 const port = process.env.PORT || 3000;
 
 app.use((err, req, res, next) => {

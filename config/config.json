@@ -4,6 +4,15 @@
     "password": "4405",
     "database": "road_help",
     "host": "127.0.0.1",
-    "dialect": "postgres"
+    "dialect": "postgres",
+    "seederStorage": "sequelize"
+  },
+  "production": {
+    "use_env_variable": "DATABASE_URL",
+    "dialect": "postgres",
+    "dialectOptions": {
+      "ssl": false
+    },
+    "seederStorage": "sequelize"
   }
 }

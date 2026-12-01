@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+.env
+.git
+.gitignore
+client
+pz1-ejs
+pz2-api
+server-mongo
+server-socket
+labs
+*.md

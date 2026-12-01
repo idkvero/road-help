@@ -2,6 +2,14 @@
 
 module.exports = {
   async up(queryInterface, Sequelize) {
+    const [existing] = await queryInterface.sequelize.query(
+      `SELECT COUNT(*)::int AS count FROM "Requests"`,
+    );
+
+    if (existing[0].count > 0) {
+      return;
+    }
+
     const [owners] = await queryInterface.sequelize.query(
       `SELECT id FROM "Users" ORDER BY (role = 'admin') DESC, id ASC LIMIT 1`,
     );
