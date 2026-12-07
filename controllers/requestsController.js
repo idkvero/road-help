@@ -20,10 +20,7 @@ const getAllRequests = async (req, res) => {
 
   const requests = await Request.findAll({
     where,
-    order: [["id", "DESC"]],
-    include: [
-      { model: User, as: "operator", attributes: ["email", "role"] },
-    ],
+    order: [["id", "ASC"]],
   });
 
   res.status(200).json(requests);
@@ -34,7 +31,6 @@ const getRequestById = async (req, res) => {
 
   const request = await Request.findByPk(id, {
     include: [
-      { model: User, as: "operator", attributes: ["email", "role"] },
       {
         model: StatusHistory,
         as: "statusHistory",
@@ -189,44 +185,6 @@ const updateRequest = async (req, res) => {
   res.status(200).json(request);
 };
 
-const assignOperator = async (req, res) => {
-  const id = Number(req.params.id);
-
-  const request = await Request.findByPk(id);
-
-  if (!request) {
-    return res.status(404).json({ error: "Заявка не найдена" });
-  }
-
-  const { operatorId } = req.body;
-
-  if (operatorId) {
-    const operator = await User.findByPk(Number(operatorId));
-
-    if (!operator || operator.role !== "admin") {
-      return res.status(400).json({ error: "Исполнителем может быть только диспетчер" });
-    }
-  }
-
-  const previousStatus = request.status;
-  const operatorIdValue = operatorId ? Number(operatorId) : null;
-
-  await request.update({ operatorId: operatorIdValue });
-
-  if (operatorIdValue && previousStatus === "new") {
-    await request.update({ status: "in_progress" });
-
-    await StatusHistory.create({
-      requestId: request.id,
-      userId: req.user.id,
-      fromStatus: previousStatus,
-      toStatus: "in_progress",
-    });
-  }
-
-  res.status(200).json(request);
-};
-
 const deleteRequest = async (req, res) => {
   const id = Number(req.params.id);
 
@@ -255,7 +213,6 @@ module.exports = {
   getAllRequests,
   getRequestById,
   getRequestHistory,
-  assignOperator,
   createRequest,
   updateRequest,
   deleteRequest,

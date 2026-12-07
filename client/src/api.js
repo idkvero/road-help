@@ -39,9 +39,6 @@ export const updateRequest = (id, data) => api.put(`/requests/${id}`, data);
 
 export const deleteRequest = (id) => api.delete(`/requests/${id}`);
 
-export const assignOperator = (id, operatorId) =>
-  api.patch(`/requests/${id}/operator`, { operatorId });
-
 export const fetchRequestHistory = (id) =>
   api.get(`/requests/${id}/history`);
 

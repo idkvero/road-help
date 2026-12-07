@@ -5,20 +5,17 @@ const {
   getAllRequests,
   getRequestById,
   getRequestHistory,
-  assignOperator,
   createRequest,
   updateRequest,
   deleteRequest,
 } = require("../controllers/requestsController");
-const { auth, isAdmin } = require("../middleware/auth");
+const { auth } = require("../middleware/auth");
 
 router.use(auth);
 
 router.get("/", getAllRequests);
 
 router.get("/:id/history", getRequestHistory);
-
-router.patch("/:id/operator", isAdmin, assignOperator);
 
 router.get("/:id", getRequestById);
 

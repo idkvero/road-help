@@ -1244,12 +1244,3 @@
 .modal--picker {
   animation: modal-in 220ms ease both;
 }
-
-.card__operator {
-  font-size: 0.8125rem;
-  color: oklch(0.45 0.1 155);
-}
-
-.card__take {
-  margin-bottom: var(--s-2);
-}
