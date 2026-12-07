@@ -7,7 +7,10 @@
     <meta name="description" content="Сервис для эвакуации и помощи на дорогах" />
     <title>Road Help · сервис для эвакуации и помощи на дорогах</title>
     <style>
-      .netlify-badge-container {
+      [id*="netlify" i],
+      [class*="netlify" i],
+      a[href*="netlify.com" i],
+      iframe[title*="Netlify" i] {
         display: none !important;
       }
     </style>
@@ -15,5 +18,26 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      const hideNetlifyBadge = () => {
+        const candidates = document.querySelectorAll(
+          "[id*='netlify'], [class*='netlify'], a[href*='netlify.com'], iframe[title*='Netlify']",
+        );
+
+        candidates.forEach((element) => {
+          element.style.setProperty("display", "none", "important");
+        });
+      };
+
+      hideNetlifyBadge();
+
+      const observer = new MutationObserver(() => hideNetlifyBadge());
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+      });
+
+      setInterval(hideNetlifyBadge, 2000);
+    </script>
   </body>
 </html>
