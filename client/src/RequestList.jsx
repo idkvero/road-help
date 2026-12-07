@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { io } from "socket.io-client";
 import {
+  assignOperator,
   createRequest,
   deleteRequest,
   fetchRequests,
@@ -94,6 +96,19 @@ function RequestList() {
   const [error, setError] = useState("");
   const { email, role, isLoggedIn, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
+  const currentUserId = (() => {
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) return null;
+
+      const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+
+      return payload.id || null;
+    } catch {
+      return null;
+    }
+  })();
   const [composerOpen, setComposerOpen] = useState(false);
   const [chatRequest, setChatRequest] = useState(null);
   const [creating, setCreating] = useState(false);
@@ -116,6 +131,23 @@ function RequestList() {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
   };
 
+  const showBrowserNotification = (title, body) => {
+    if (typeof Notification === "undefined") return;
+
+    if (Notification.permission === "granted") {
+      new Notification(title, { body });
+      return;
+    }
+
+    if (Notification.permission !== "denied") {
+      Notification.requestPermission().then((permission) => {
+        if (permission === "granted") {
+          new Notification(title, { body });
+        }
+      });
+    }
+  };
+
   const loadRequests = async (searchValue) => {
     setLoading(true);
     setError("");
@@ -135,6 +167,26 @@ function RequestList() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!isLoggedIn) return undefined;
+
+    const socket = io(SOCKET_URL, { transports: ["websocket"] });
+
+    socket.on("request-created", () => {
+      loadRequests(search);
+      pushToast(
+        `Новая заявка № ${payload.requestId}: ${payload.description}`,
+        "info",
+      );
+      showBrowserNotification(
+        `Заявка № ${payload.requestId}`,
+        payload.description,
+      );
+    });
+
+    return () => socket.disconnect();
+  }, [isLoggedIn]);
 
   useEffect(() => {
     if (localStorage.getItem("token")) {
@@ -325,6 +377,16 @@ function RequestList() {
         ),
       );
       pushToast(getErrorMessage(err, "Не удалось сохранить изменения"), "error");
+    }
+  };
+
+  const takeRequest = async (id) => {
+    try {
+      await assignOperator(id, currentUserId);
+      pushToast("Заявка закреплена за вами");
+      loadRequests(search);
+    } catch (err) {
+      pushToast(getErrorMessage(err, "Не удалось закрепить заявку"), "error");
     }
   };
 
@@ -598,6 +660,21 @@ function RequestList() {
                             {r.phone || "Телефон не указан"}
                           </a>
                         </p>
+
+                        {r.operator && (
+                          <p className="card__operator">
+                            Исполнитель: {r.operator.email}
+                          </p>
+                        )}
+
+                        {isAdmin && r.status === "new" && !r.operatorId && (
+                          <button
+                            className="btn btn--amber btn--sm card__take"
+                            onClick={() => takeRequest(r.id)}
+                          >
+                            Взять заявку
+                          </button>
+                        )}
 
                         <div className="card__actions">
                           <button
