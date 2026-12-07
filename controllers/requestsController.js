@@ -5,6 +5,20 @@ const STATUSES = ["new", "in_progress", "completed"];
 
 const isAdmin = (user) => user.role === "admin";
 
+const REALTIME_URL = process.env.REALTIME_URL || "http://realtime:3002";
+
+const notifyRealtime = async (path, payload) => {
+  try {
+    await fetch(`${REALTIME_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    console.error(`Не удалось уведомить realtime-сервер: ${error.message}`);
+  }
+};
+
 const getAllRequests = async (req, res) => {
   const { search } = req.query;
 
@@ -125,6 +139,11 @@ const createRequest = async (req, res) => {
     userId: req.user.id,
     fromStatus: null,
     toStatus: newRequest.status,
+  });
+
+  await notifyRealtime("/api/notify/request", {
+    requestId: newRequest.id,
+    description: newRequest.description,
   });
 
   res.status(201).json(newRequest);

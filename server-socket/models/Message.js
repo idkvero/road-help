@@ -1,37 +1,32 @@
-const mongoose = require("mongoose");
+const { DataTypes } = require("sequelize");
 
-const messageSchema = new mongoose.Schema({
-  requestId: {
-    type: String,
-    required: true,
-    index: true,
-  },
-  author: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 60,
-  },
-  text: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 1000,
-  },
-  type: {
-    type: String,
-    enum: ["message", "system"],
-    default: "message",
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-    index: true,
-  },
-});
+module.exports = (sequelize) => {
+  const Message = sequelize.define(
+    "Message",
+    {
+      requestId: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      author: {
+        type: DataTypes.STRING(60),
+        allowNull: false,
+      },
+      text: {
+        type: DataTypes.STRING(1000),
+        allowNull: false,
+      },
+      type: {
+        type: DataTypes.STRING(16),
+        allowNull: false,
+        defaultValue: "message",
+      },
+    },
+    {
+      tableName: "Messages",
+      indexes: [{ fields: ["requestId", "createdAt"] }],
+    },
+  );
 
-messageSchema.index({ requestId: 1, createdAt: 1 });
-
-const Message = mongoose.model("Message", messageSchema);
-
-module.exports = Message;
+  return Message;
+};

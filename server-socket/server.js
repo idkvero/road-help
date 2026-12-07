@@ -3,10 +3,15 @@ require("dotenv").config();
 const http = require("http");
 const express = require("express");
 const cors = require("cors");
-const mongoose = require("mongoose");
+const { Sequelize } = require("sequelize");
 const { Server } = require("socket.io");
 
-const Message = require("./models/Message");
+const sequelize = new Sequelize(process.env.DATABASE_URL, {
+  dialect: "postgres",
+  logging: false,
+});
+
+const Message = require("./models/Message")(sequelize);
 
 const app = express();
 const server = http.createServer(app);
@@ -56,9 +61,11 @@ app.get("/health", (req, res) => {
 
 app.get("/api/messages/:requestId", async (req, res, next) => {
   try {
-    const messages = await Message.find({ requestId: req.params.requestId })
-      .sort({ createdAt: 1 })
-      .limit(HISTORY_LIMIT);
+    const messages = await Message.findAll({
+      where: { requestId: req.params.requestId },
+      order: [["createdAt", "ASC"]],
+      limit: HISTORY_LIMIT,
+    });
 
     res.status(200).json(messages);
   } catch (err) {
@@ -153,9 +160,11 @@ io.on("connection", (socket) => {
 
       socket.join(ROOM(requestId));
 
-      const history = await Message.find({ requestId: String(requestId) })
-        .sort({ createdAt: 1 })
-        .limit(HISTORY_LIMIT);
+      const history = await Message.findAll({
+        where: { requestId: String(requestId) },
+        order: [["createdAt", "ASC"]],
+        limit: HISTORY_LIMIT,
+      });
 
       socket.emit("history", { requestId: String(requestId), messages: history });
 
@@ -260,21 +269,22 @@ io.on("connection", (socket) => {
 
 const port = process.env.PORT || 3002;
 
-if (!process.env.MONGO_URI) {
-  console.error("Не задана переменная MONGO_URI в файле .env");
+if (!process.env.DATABASE_URL) {
+  console.error("Не задана переменная DATABASE_URL в файле .env");
   process.exit(1);
 }
 
-mongoose
-  .connect(process.env.MONGO_URI)
+sequelize
+  .authenticate()
+  .then(() => Message.sync())
   .then(() => {
-    console.log("MongoDB connected");
+    console.log("PostgreSQL connected");
 
     server.listen(port, () => {
       console.log(`Realtime server running on port ${port}`);
     });
   })
   .catch((err) => {
-    console.error("MongoDB connection error:", err.message);
+    console.error("PostgreSQL connection error:", err.message);
     process.exit(1);
   });

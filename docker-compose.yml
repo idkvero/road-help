@@ -9,12 +9,6 @@ services:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
 
-  mongo:
-    image: ${MONGO_IMAGE}
-    volumes:
-      - mongodata:/data/db
-    restart: unless-stopped
-
   backend:
     build: .
     ports:
@@ -28,6 +22,7 @@ services:
       DB_USER: ${POSTGRES_USER}
       JWT_SECRET: ${JWT_SECRET}
       CLIENT_ORIGIN: ${CLIENT_ORIGIN}
+      REALTIME_URL: http://realtime:3002
     depends_on:
       - db
     healthcheck:
@@ -50,10 +45,10 @@ services:
       - "${REALTIME_PORT}:3002"
     environment:
       PORT: 3002
-      MONGO_URI: ${MONGO_URI}
+      DATABASE_URL: ${DATABASE_URL}
       CLIENT_ORIGIN: ${CLIENT_ORIGIN}
     depends_on:
-      - mongo
+      - db
     restart: unless-stopped
 
   frontend:
@@ -71,4 +66,3 @@ services:
 
 volumes:
   pgdata:
-  mongodata:

@@ -1,7 +1,9 @@
 # Запуск курсового проекта в Docker
 
-Приложение состоит из пяти контейнеров: PostgreSQL, MongoDB, backend (Express + Sequelize),
-realtime-сервер (Socket.IO + Mongoose) и frontend (React, собранный Vite, раздаётся Nginx).
+Приложение состоит из четырёх контейнеров: PostgreSQL, backend (Express + Sequelize),
+realtime-сервер (Socket.IO + Sequelize) и frontend (React, собранный Vite, раздаётся Nginx).
+Обе части работают с одной базой PostgreSQL: заявки и пользователи в таблицах Requests и Users,
+история чата — в таблице Messages.
 
 ## Состав
 
@@ -63,7 +65,7 @@ docker compose down -v
 ## Дополнительные требования
 
 1. **Переменные окружения** — значения вынесены в `.env`: строка подключения к базе
-   `DATABASE_URL`, URI MongoDB, секрет `JWT_SECRET`, пароли, порты и адрес клиента.
+   `DATABASE_URL`, секрет `JWT_SECRET`, пароли, порты и адрес клиента.
    В `docker-compose.yml` они подставляются через `${ИМЯ}`, поэтому секреты не попадают в файл
    конфигурации:
 
