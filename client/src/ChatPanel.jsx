@@ -4,8 +4,8 @@ import { io } from "socket.io-client";
 const getSocketUrl = () => {
   const configured = import.meta.env.VITE_SOCKET_URL;
 
-  if (configured && configured.startsWith("/")) {
-    return window.location.origin;
+  if (configured && !configured.includes("localhost") && configured !== "/") {
+    return configured;
   }
 
   return window.location.origin;
