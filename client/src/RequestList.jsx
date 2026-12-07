@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   createRequest,
   deleteRequest,
   fetchRequests,
   updateRequest,
 } from "./api";
-import LoginForm from "./LoginForm";
 import ChatPanel from "./ChatPanel";
+import { useAuth } from "./context/AuthContext";
 import "./App.css";
 
 const STATUS_LABELS = {
@@ -49,16 +50,6 @@ const decodeToken = (token) => {
   }
 };
 
-const readRole = () => {
-  const token = localStorage.getItem("token");
-
-  if (!token) return "";
-
-  const payload = decodeToken(token);
-
-  return payload && payload.role ? payload.role : "";
-};
-
 const getErrorMessage = (err, fallback) => {
   if (err.response) {
     if (err.response.status === 401) {
@@ -81,33 +72,22 @@ function RequestList() {
   const [requests, setRequests] = useState([]);
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
+  const [locating, setLocating] = useState(false);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editDescription, setEditDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [email, setEmail] = useState(localStorage.getItem("userEmail") || "");
-  const [role, setRole] = useState(readRole());
-  const [loginOpen, setLoginOpen] = useState(false);
+  const { email, role, isLoggedIn, isAdmin, logout } = useAuth();
+  const navigate = useNavigate();
   const [composerOpen, setComposerOpen] = useState(false);
   const [chatRequest, setChatRequest] = useState(null);
   const [creating, setCreating] = useState(false);
   const [toasts, setToasts] = useState([]);
 
   const descriptionRef = useRef(null);
-  const autoOpened = useRef(false);
   const skipSearch = useRef(true);
-
-  const isAdmin = role === "admin";
-  const isLoggedIn = Boolean(email);
-
-  useEffect(() => {
-    if (!isLoggedIn && !autoOpened.current) {
-      autoOpened.current = true;
-      setLoginOpen(true);
-    }
-  }, [isLoggedIn]);
 
   const pushToast = (text, kind = "info") => {
     const id = Date.now() + Math.random();
@@ -133,11 +113,8 @@ function RequestList() {
       setRequests(response.data);
     } catch (err) {
       if (err.response && err.response.status === 401) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("userEmail");
-        setEmail("");
-        setRole("");
-        setLoginOpen(true);
+        logout();
+        navigate("/login", { replace: true });
       }
 
       setError(getErrorMessage(err, "Не удалось загрузить заявки"));
@@ -199,6 +176,34 @@ function RequestList() {
       descriptionRef.current.focus();
     }
   }, [composerOpen]);
+
+  const handleLocate = () => {
+    if (!navigator.geolocation) {
+      pushToast("Браузер не поддерживает определение местоположения", "error");
+      return;
+    }
+
+    setLocating(true);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+
+        setLocation(
+          `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+        );
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+        pushToast(
+          "Не удалось определить местоположение. Укажите адрес вручную",
+          "error",
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
 
   const handleCreate = async (event) => {
     event.preventDefault();
@@ -327,25 +332,9 @@ function RequestList() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("userEmail");
-    setEmail("");
-    setRole("");
+    logout();
     setRequests([]);
-    setLoginOpen(true);
-  };
-
-  const handleLogin = (userEmail) => {
-    setEmail(userEmail);
-    setRole(readRole());
-    setLoginOpen(false);
-    pushToast(`Вы вошли как ${userEmail}`);
-
-    if (search) {
-      setSearch("");
-    } else {
-      loadRequests("");
-    }
+    navigate("/login", { replace: true });
   };
 
   const filteredRequests =
@@ -384,7 +373,7 @@ function RequestList() {
               ) : (
                 <button
                   className="btn btn--light btn--sm"
-                  onClick={() => setLoginOpen(true)}
+                  onClick={() => navigate("/login")}
                 >
                   Войти
                 </button>
@@ -660,6 +649,14 @@ function RequestList() {
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Город, улица, ориентир"
                 />
+                <button
+                  className="btn btn--quiet btn--sm field__action"
+                  type="button"
+                  onClick={handleLocate}
+                  disabled={locating}
+                >
+                  {locating ? "Определяем…" : "Определить моё местоположение"}
+                </button>
               </label>
 
               <div className="modal__actions">
@@ -679,25 +676,6 @@ function RequestList() {
                 </button>
               </div>
             </form>
-          </section>
-        </div>
-      )}
-
-      {loginOpen && (
-        <div className="veil">
-          <section
-            className="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="login-title"
-          >
-            <div className="modal__head">
-              <h2 className="modal__title" id="login-title">
-                Вход в систему
-              </h2>
-            </div>
-
-            <LoginForm onLogin={handleLogin} />
           </section>
         </div>
       )}

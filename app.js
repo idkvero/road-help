@@ -1,0 +1,37 @@
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+
+const requestsRouter = require("./routes/requests");
+const authRouter = require("./routes/auth");
+
+const app = express();
+
+app.use(helmet());
+app.use(cors());
+app.use(express.json({ limit: "100kb" }));
+
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
+app.use("/requests", requestsRouter);
+app.use("/auth", authRouter);
+
+app.use((req, res) => {
+  res.status(404).json({ error: "Маршрут не найден" });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ error: "Слишком большой объем данных" });
+  }
+
+  res.status(500).json({ error: "Внутренняя ошибка сервера" });
+});
+
+module.exports = app;

@@ -131,7 +131,11 @@ function ChatPanel({ requestId, user, onClose }) {
             {connected ? "на связи" : "соединение потеряно"}
           </div>
 
-          <button className="modal__close" onClick={onClose} aria-label="Закрыть чат">
+          <button
+            className="modal__close"
+            onClick={onClose}
+            aria-label="Закрыть чат"
+          >
             ×
           </button>
         </div>
@@ -158,7 +162,9 @@ function ChatPanel({ requestId, user, onClose }) {
               >
                 <p className="chat__author">
                   {message.author}
-                  <span className="chat__time">{formatTime(message.createdAt)}</span>
+                  <span className="chat__time">
+                    {formatTime(message.createdAt)}
+                  </span>
                 </p>
                 <p className="chat__text">{message.text}</p>
               </div>
@@ -183,7 +189,11 @@ function ChatPanel({ requestId, user, onClose }) {
             maxLength={1000}
             aria-label="Текст сообщения"
           />
-          <button className="btn btn--amber" type="submit" disabled={!connected}>
+          <button
+            className="btn btn--amber"
+            type="submit"
+            disabled={!connected}
+          >
             Отправить
           </button>
         </form>

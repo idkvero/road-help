@@ -27,10 +27,7 @@ function LoginForm({ onLogin }) {
 
       const response = await login(email, password);
 
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("userEmail", email);
-
-      onLogin(email);
+      onLogin(response.data.token, email);
     } catch (err) {
       if (err.response) {
         const message =
