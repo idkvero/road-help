@@ -1,7 +1,17 @@
 import axios from "axios";
 
+const getApiUrl = () => {
+  const configured = import.meta.env.VITE_API_URL;
+
+  if (configured && configured.startsWith("/")) {
+    return configured;
+  }
+
+  return "/api";
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: getApiUrl(),
 });
 
 api.interceptors.request.use((config) => {

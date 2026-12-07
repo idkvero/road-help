@@ -12,7 +12,7 @@ RUN npm ci --only=production && npm install --no-save sequelize-cli
 
 COPY . .
 
-RUN mkdir -p /logs && chown -R node:node /app /logs
+RUN chown -R node:node /app
 
 USER node
 

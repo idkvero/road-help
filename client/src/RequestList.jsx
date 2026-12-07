@@ -7,6 +7,7 @@ import {
   updateRequest,
 } from "./api";
 import ChatPanel from "./ChatPanel";
+import LocationPicker from "./LocationPicker";
 import { useAuth } from "./context/AuthContext";
 import "./App.css";
 
@@ -16,7 +17,17 @@ const STATUS_LABELS = {
   completed: "Выполнена",
 };
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:3002";
+const getSocketUrl = () => {
+  const configured = import.meta.env.VITE_SOCKET_URL;
+
+  if (configured && configured.startsWith("/")) {
+    return window.location.origin;
+  }
+
+  return window.location.origin;
+};
+
+const SOCKET_URL = getSocketUrl();
 
 const notifyStatus = async ({ requestId, status, changedBy }) => {
   try {
@@ -72,7 +83,7 @@ function RequestList() {
   const [requests, setRequests] = useState([]);
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
-  const [locating, setLocating] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState(null);
@@ -176,34 +187,6 @@ function RequestList() {
       descriptionRef.current.focus();
     }
   }, [composerOpen]);
-
-  const handleLocate = () => {
-    if (!navigator.geolocation) {
-      pushToast("Браузер не поддерживает определение местоположения", "error");
-      return;
-    }
-
-    setLocating(true);
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-
-        setLocation(
-          `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
-        );
-        setLocating(false);
-      },
-      () => {
-        setLocating(false);
-        pushToast(
-          "Не удалось определить местоположение. Укажите адрес вручную",
-          "error",
-        );
-      },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
-  };
 
   const handleCreate = async (event) => {
     event.preventDefault();
@@ -643,20 +626,21 @@ function RequestList() {
 
               <label className="field">
                 <span className="field__label">Где вы находитесь</span>
-                <input
-                  className="input"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Город, улица, ориентир"
-                />
-                <button
-                  className="btn btn--quiet btn--sm field__action"
-                  type="button"
-                  onClick={handleLocate}
-                  disabled={locating}
-                >
-                  {locating ? "Определяем…" : "Определить моё местоположение"}
-                </button>
+                <div className="field__row">
+                  <input
+                    className="input"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="Город, улица, ориентир"
+                  />
+                  <button
+                    className="btn btn--quiet btn--sm"
+                    type="button"
+                    onClick={() => setPickerOpen(true)}
+                  >
+                    Выбрать на карте
+                  </button>
+                </div>
               </label>
 
               <div className="modal__actions">
@@ -676,6 +660,18 @@ function RequestList() {
                 </button>
               </div>
             </form>
+          </section>
+        </div>
+      )}
+
+      {pickerOpen && (
+        <div className="veil">
+          <section className="modal modal--picker" role="dialog" aria-modal="true">
+            <LocationPicker
+              value={location}
+              onChange={setLocation}
+              onClose={() => setPickerOpen(false)}
+            />
           </section>
         </div>
       )}

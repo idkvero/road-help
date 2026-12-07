@@ -807,6 +807,7 @@
   }
 
   .board__filter {
+    flex: 0 0 auto;
     width: 100%;
   }
 
@@ -893,6 +894,7 @@
 
   .board__search,
   .board__filter {
+    flex: 0 0 auto;
     width: 100%;
   }
 
@@ -925,5 +927,140 @@
     right: var(--s-3);
     left: var(--s-3);
     bottom: max(var(--s-3), env(safe-area-inset-bottom));
+  }
+}
+
+.field__row {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+
+.field__row .input {
+  flex: 1;
+}
+
+.field__row .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.modal--picker {
+  max-width: 680px;
+}
+
+.picker {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+}
+
+.picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.picker__title {
+  font-size: 1.125rem;
+  font-weight: 640;
+}
+
+.picker__search {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.picker__search .input {
+  flex: 1 1 200px;
+}
+
+.picker__results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
+.picker__results button {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--ink-1);
+  cursor: pointer;
+}
+
+.picker__results button:hover {
+  background: var(--surface-2);
+}
+
+.picker__map {
+  height: 280px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.picker__map .leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
+.pin__dot {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: oklch(0.63 0.15 55);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px oklch(0.63 0.15 55);
+}
+
+.picker__hint,
+.picker__note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.picker__note--warn {
+  color: oklch(0.55 0.16 35);
+}
+
+.picker__current {
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  font-size: 0.875rem;
+  min-height: 42px;
+}
+
+@media (max-width: 480px) {
+  .picker {
+    padding: var(--s-4);
+  }
+
+  .picker__map {
+    height: 220px;
+  }
+
+  .field__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .field__row .btn {
+    width: 100%;
   }
 }

@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: road-help-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: road-help-db
+          property: connectionString
+      - key: DB_HOST
+        fromDatabase:
+          name: road-help-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: road-help-db
+          property: port
+      - key: DB_USER
+        fromDatabase:
+          name: road-help-db
+          property: user
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+
+databases:
+  - name: road-help-db
+    plan: free
+    region: frankfurt
+    databaseName: road_help
+    user: roadhelp

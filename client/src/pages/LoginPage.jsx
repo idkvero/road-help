@@ -37,10 +37,6 @@ function LoginPage() {
           <h1 className="hero__title">
             Сервис для эвакуации и помощи на дорогах
           </h1>
-
-          <p className="hero__lead">
-            Войдите, чтобы оставить заявку и следить за её статусом.
-          </p>
         </div>
       </header>
 

@@ -1,0 +1,27 @@
+[build]
+  base = "client"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Прокси на backend Render: заменяет nginx из локального Docker.
+# После создания сервиса на Render подставьте его адрес вместо road-help-backend.onrender.com
+[[redirects]]
+  from = "/api/*"
+  to = "https://road-help-backend.onrender.com/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
