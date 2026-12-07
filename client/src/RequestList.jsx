@@ -280,7 +280,7 @@ function RequestList() {
       await deleteRequest(id);
       pushToast(isAdmin ? "Заявка удалена" : "Заявка отменена");
     } catch (err) {
-      setRequests((prev) => [...prev, removed].sort((a, b) => a.id - b.id));
+      setRequests((prev) => [...prev, removed].sort((a, b) => b.id - a.id));
       pushToast(getErrorMessage(err, "Не удалось удалить заявку"), "error");
     }
   };
