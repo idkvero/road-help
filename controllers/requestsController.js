@@ -34,7 +34,7 @@ const getAllRequests = async (req, res) => {
 
   const requests = await Request.findAll({
     where,
-    order: [["id", "ASC"]],
+    order: [["id", "DESC"]],
   });
 
   res.status(200).json(requests);
