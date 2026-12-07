@@ -84,6 +84,7 @@ function RequestList() {
   const [requests, setRequests] = useState([]);
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
+  const [phone, setPhone] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -239,6 +240,7 @@ function RequestList() {
       id: tempId,
       description: description.trim(),
       location: location.trim() || "Адрес уточняется",
+      phone: phone.trim(),
       status: "new",
       pending: true,
     };
@@ -253,6 +255,7 @@ function RequestList() {
       const response = await createRequest({
         description: newItem.description,
         location: newItem.location,
+        phone: newItem.phone,
       });
 
       setRequests((prev) =>
