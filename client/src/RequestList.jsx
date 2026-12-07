@@ -88,6 +88,7 @@ function RequestList() {
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editDescription, setEditDescription] = useState("");
+  const [editLocation, setEditLocation] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { email, role, isLoggedIn, isAdmin, logout } = useAuth();
@@ -273,27 +274,35 @@ function RequestList() {
   const startEdit = (request) => {
     setEditingId(request.id);
     setEditDescription(request.description);
+    setEditLocation(request.location || "");
   };
 
   const cancelEdit = () => {
     setEditingId(null);
     setEditDescription("");
+    setEditLocation("");
   };
 
   const saveEdit = async () => {
-    if (!editDescription.trim()) return;
+    if (!editDescription.trim() || !editLocation.trim()) {
+      pushToast("Укажите описание и адрес", "error");
+      return;
+    }
 
     const target = requests.find((r) => r.id === editingId);
 
     if (!target) return;
 
     const id = editingId;
-    const previousDescription = target.description;
+    const previous = { description: target.description, location: target.location };
     const nextDescription = editDescription.trim();
+    const nextLocation = editLocation.trim();
 
     setRequests((prev) =>
       prev.map((r) =>
-        r.id === id ? { ...r, description: nextDescription } : r,
+        r.id === id
+          ? { ...r, description: nextDescription, location: nextLocation }
+          : r,
       ),
     );
     cancelEdit();
@@ -301,13 +310,13 @@ function RequestList() {
     try {
       await updateRequest(id, {
         description: nextDescription,
-        location: target.location,
+        location: nextLocation,
       });
       pushToast("Изменения сохранены");
     } catch (err) {
       setRequests((prev) =>
         prev.map((r) =>
-          r.id === id ? { ...r, description: previousDescription } : r,
+          r.id === id ? { ...r, description: previous.description, location: previous.location } : r,
         ),
       );
       pushToast(getErrorMessage(err, "Не удалось сохранить изменения"), "error");
@@ -508,6 +517,15 @@ function RequestList() {
                             onChange={(e) => setEditDescription(e.target.value)}
                           />
                         </label>
+                        <label className="field">
+                          <span className="field__label">Где вы находитесь</span>
+                          <input
+                            className="input"
+                            value={editLocation}
+                            onChange={(e) => setEditLocation(e.target.value)}
+                            placeholder="Город, улица, ориентир"
+                          />
+                        </label>
                         <div className="card__actions">
                           <button
                             className="btn btn--amber btn--sm"
@@ -554,6 +572,12 @@ function RequestList() {
                           <span className="card__pin" aria-hidden="true" />
                           {r.location}
                           {r.pending ? " · отправляем…" : ""}
+                        </p>
+
+                        <p className="card__contact">
+                          <a href={`tel:${(r.phone || "").replace(/[^+0-9]/g, "")}`}>
+                            {r.phone || "Телефон не указан"}
+                          </a>
                         </p>
 
                         <div className="card__actions">

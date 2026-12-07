@@ -414,6 +414,17 @@
   overflow-wrap: anywhere;
 }
 
+.card__contact {
+  margin: calc(var(--s-2) * -1) 0 0;
+  font-size: 0.875rem;
+}
+
+.card__contact a {
+  color: var(--ink-1);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .card__pin {
   flex: 0 0 auto;
   width: 6px;
