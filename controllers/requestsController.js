@@ -77,19 +77,46 @@ const getRequestHistory = async (req, res) => {
   res.status(200).json(history);
 };
 
-const createRequest = async (req, res) => {
-  const { description, location, status } = req.body;
+const PHONE_PATTERN = /^\+?[0-9()\-\s]{5,20}$/;
 
-  if (!description || !location) {
+const createRequest = async (req, res) => {
+  const { description, location, status, phone } = req.body;
+
+  if (!description || !description.trim()) {
     return res.status(400).json({
-      error: "Необходимо указать описание и локацию",
+      error: "Необходимо указать описание",
+    });
+  }
+
+  if (!location || !location.trim()) {
+    return res.status(400).json({
+      error: "Необходимо указать локацию",
+    });
+  }
+
+  if (description.length > 500) {
+    return res.status(400).json({
+      error: "Описание не должно превышать 500 символов",
+    });
+  }
+
+  if (location.length > 300) {
+    return res.status(400).json({
+      error: "Адрес не должен превышать 300 символов",
+    });
+  }
+
+  if (phone && !PHONE_PATTERN.test(phone)) {
+    return res.status(400).json({
+      error: "Телефон указан некорректно",
     });
   }
 
   const newRequest = await Request.create({
-    description,
-    location,
+    description: description.trim(),
+    location: location.trim(),
     status: isAdmin(req.user) && STATUSES.includes(status) ? status : "new",
+    phone: phone ? phone.trim() : null,
     userId: req.user.id,
   });
 
@@ -106,11 +133,17 @@ const createRequest = async (req, res) => {
 const updateRequest = async (req, res) => {
   const id = Number(req.params.id);
 
-  const { description, location, status } = req.body;
+  const { description, location, status, phone } = req.body;
 
   if (!description || !location) {
     return res.status(400).json({
       error: "Необходимо указать описание и локацию",
+    });
+  }
+
+  if (phone && !PHONE_PATTERN.test(phone)) {
+    return res.status(400).json({
+      error: "Телефон указан некорректно",
     });
   }
 
@@ -137,6 +170,7 @@ const updateRequest = async (req, res) => {
     description,
     location,
     status: nextStatus,
+    phone: phone ? phone.trim() : request.phone,
   });
 
   if (nextStatus !== previousStatus) {

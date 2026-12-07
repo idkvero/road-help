@@ -89,6 +89,7 @@ function RequestList() {
   const [editingId, setEditingId] = useState(null);
   const [editDescription, setEditDescription] = useState("");
   const [editLocation, setEditLocation] = useState("");
+  const [editPhone, setEditPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { email, role, isLoggedIn, isAdmin, logout } = useAuth();
@@ -207,6 +208,7 @@ function RequestList() {
     setRequests((prev) => [newItem, ...prev]);
     setDescription("");
     setLocation("");
+    setPhone("");
     setCreating(true);
 
     try {
@@ -275,12 +277,14 @@ function RequestList() {
     setEditingId(request.id);
     setEditDescription(request.description);
     setEditLocation(request.location || "");
+    setEditPhone(request.phone || "");
   };
 
   const cancelEdit = () => {
     setEditingId(null);
     setEditDescription("");
     setEditLocation("");
+    setEditPhone("");
   };
 
   const saveEdit = async () => {
@@ -311,6 +315,7 @@ function RequestList() {
       await updateRequest(id, {
         description: nextDescription,
         location: nextLocation,
+        phone: editPhone.trim(),
       });
       pushToast("Изменения сохранены");
     } catch (err) {
@@ -526,6 +531,16 @@ function RequestList() {
                             placeholder="Город, улица, ориентир"
                           />
                         </label>
+                        <label className="field">
+                          <span className="field__label">Телефон для связи</span>
+                          <input
+                            className="input"
+                            type="tel"
+                            value={editPhone}
+                            onChange={(e) => setEditPhone(e.target.value)}
+                            placeholder="+375 29 000-00-00"
+                          />
+                        </label>
                         <div className="card__actions">
                           <button
                             className="btn btn--amber btn--sm"
@@ -669,6 +684,17 @@ function RequestList() {
                     Выбрать на карте
                   </button>
                 </div>
+              </label>
+
+              <label className="field">
+                <span className="field__label">Телефон для связи</span>
+                <input
+                  className="input"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+375 29 000-00-00"
+                />
               </label>
 
               <div className="modal__actions">
