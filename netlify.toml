@@ -5,6 +5,7 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  VITE_SOCKET_URL = "https://road-help-realtime.onrender.com"
 
 # Прокси на backend Render: заменяет nginx из локального Docker.
 # После создания сервиса на Render подставьте его адрес вместо road-help-backend.onrender.com

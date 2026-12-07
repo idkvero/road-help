@@ -30,6 +30,8 @@ services:
           property: user
       - key: JWT_SECRET
         generateValue: true
+      - key: REALTIME_URL
+        value: https://road-help-realtime.onrender.com
       - key: ALLOWED_ORIGINS
         sync: false
       - key: CLIENT_ORIGIN
