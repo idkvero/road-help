@@ -22,9 +22,11 @@
       class="input"
       type="text"
       name="description"
+      maxlength="<%= limits.description %>"
       value="<%= values.description || '' %>"
       placeholder="Например: не заводится автомобиль"
     />
+    <span class="field__hint">Не более <%= limits.description %> символов</span>
   </label>
 
   <label class="field">
@@ -33,9 +35,11 @@
       class="input"
       type="text"
       name="location"
+      maxlength="<%= limits.location %>"
       value="<%= values.location || '' %>"
       placeholder="Город, улица, ориентир"
     />
+    <span class="field__hint">Не более <%= limits.location %> символов</span>
   </label>
 
   <label class="field">
@@ -55,9 +59,11 @@
       class="input"
       type="text"
       name="phone"
+      maxlength="<%= limits.phone %>"
       value="<%= values.phone || '' %>"
       placeholder="+375 29 000-00-00"
     />
+    <span class="field__hint">Не более <%= limits.phone %> символов</span>
   </label>
 
   <button class="button" type="submit">Создать заявку</button>

@@ -1,0 +1,8 @@
+{
+  "host": "127.0.0.1",
+  "port": 5432,
+  "database": "road_help",
+  "username": "postgres",
+  "password": "4405",
+  "table": "request_logs"
+}

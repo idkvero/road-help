@@ -8,10 +8,26 @@ const notFound = (req, res) => {
 const errorHandler = (err, req, res, next) => {
   console.error(`Ошибка при обработке ${req.method} ${req.originalUrl}:`, err.message);
 
-  res.status(500).render("500", {
-    title: "Ошибка сервера",
-    message: err.message,
-  });
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const status = err.status || err.statusCode || 500;
+
+  res.status(status).render(
+    "500",
+    {
+      title: "Ошибка сервера",
+      message: err.message,
+    },
+    (renderError, html) => {
+      if (renderError) {
+        return res.type("text/plain").send("Ошибка сервера");
+      }
+
+      res.send(html);
+    },
+  );
 };
 
 module.exports = { notFound, errorHandler };

@@ -46,7 +46,7 @@
               <%= statusLabels[request.status] || request.status %>
             </span>
           </td>
-          <td><%= request.createdAt.toLocaleDateString("ru-RU") %></td>
+          <td><%= request.createdAt.toLocaleString("ru-RU") %></td>
           <td><a class="link" href="/item/<%= request.id %>">Подробнее</a></td>
         </tr>
       <% }); %>
