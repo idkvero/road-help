@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   createRequest,
   deleteRequest,
@@ -544,7 +544,11 @@ function RequestList() {
                           )}
                         </div>
 
-                        <h2 className="card__title">{r.description}</h2>
+                        <h2 className="card__title">
+                          <Link to={`/requests/${r.id}`}>
+                            {r.description}
+                          </Link>
+                        </h2>
 
                         <p className="card__place">
                           <span className="card__pin" aria-hidden="true" />

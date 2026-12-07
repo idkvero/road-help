@@ -6,8 +6,18 @@ const helmet = require("helmet");
 
 const requestsRouter = require("./routes/requests");
 const authRouter = require("./routes/auth");
+const rateLimit = require("express-rate-limit");
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { error: "Слишком много попыток входа, попробуйте позже" },
+  standardHeaders: true,
+});
 
 const app = express();
+
+app.set("trust proxy", 1);
 
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
   .split(",")
@@ -34,7 +44,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/requests", requestsRouter);
-app.use("/auth", authRouter);
+app.use("/auth", loginLimiter, authRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: "Маршрут не найден" });

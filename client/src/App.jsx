@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import RequestList from "./RequestList";
+import RequestDetailPage from "./pages/RequestDetailPage";
 import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
@@ -21,7 +22,7 @@ function App() {
         path="/requests/:id"
         element={
           <ProtectedRoute>
-            <RequestList />
+            <RequestDetailPage />
           </ProtectedRoute>
         }
       />

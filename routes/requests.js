@@ -4,6 +4,7 @@ const router = express.Router();
 const {
   getAllRequests,
   getRequestById,
+  getRequestHistory,
   createRequest,
   updateRequest,
   deleteRequest,
@@ -13,6 +14,8 @@ const { auth } = require("../middleware/auth");
 router.use(auth);
 
 router.get("/", getAllRequests);
+
+router.get("/:id/history", getRequestHistory);
 
 router.get("/:id", getRequestById);
 

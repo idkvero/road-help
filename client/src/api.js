@@ -38,3 +38,5 @@ export const createRequest = (data) => api.post("/requests", data);
 export const updateRequest = (id, data) => api.put(`/requests/${id}`, data);
 
 export const deleteRequest = (id) => api.delete(`/requests/${id}`);
+
+export default api;

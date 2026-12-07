@@ -4,6 +4,10 @@ module.exports = (sequelize, DataTypes) => {
   class Request extends Model {
     static associate(models) {
       Request.belongsTo(models.User, { foreignKey: "userId" });
+      Request.hasMany(models.StatusHistory, {
+        foreignKey: "requestId",
+        as: "statusHistory",
+      });
     }
   }
   Request.init(
