@@ -1199,3 +1199,48 @@
   font-size: 0.8125rem;
   color: var(--ink-muted);
 }
+
+.cards .card {
+  animation: rise 400ms ease both;
+  animation-delay: calc(min(var(--i, 0), 8) * 45ms);
+}
+
+@keyframes chip-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 5px currentColor;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.chip {
+  animation: chip-pulse 420ms ease-out;
+}
+
+.card--pending {
+  opacity: 0.7;
+}
+
+.timeline__item {
+  animation: rise 360ms ease both;
+  animation-delay: calc(min(var(--i, 0), 8) * 45ms);
+}
+
+.timeline__item:nth-child(1) { --i: 0; }
+.timeline__item:nth-child(2) { --i: 1; }
+.timeline__item:nth-child(3) { --i: 2; }
+.timeline__item:nth-child(4) { --i: 3; }
+.timeline__item:nth-child(5) { --i: 4; }
+.timeline__item:nth-child(6) { --i: 5; }
+.timeline__item:nth-child(7) { --i: 6; }
+.timeline__item:nth-child(8) { --i: 7; }
+
+.modal--picker {
+  animation: modal-in 220ms ease both;
+}

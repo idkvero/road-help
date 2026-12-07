@@ -502,10 +502,11 @@ function RequestList() {
 
             {!loading && filteredRequests.length > 0 && (
               <ul className="cards">
-                {filteredRequests.map((r) => (
+                {filteredRequests.map((r, index) => (
                   <li
                     className={r.pending ? "card card--pending" : "card"}
                     key={r.id}
+                    style={{ "--i": index }}
                   >
                     <span
                       className={`card__rail card__rail--${r.status}`}
@@ -571,7 +572,10 @@ function RequestList() {
                               <option value="completed">Выполнена</option>
                             </select>
                           ) : (
-                            <span className={`chip chip--${r.status}`}>
+                            <span
+                              className={`chip chip--${r.status}`}
+                              key={r.status}
+                            >
                               {STATUS_LABELS[r.status] || r.status}
                             </span>
                           )}
